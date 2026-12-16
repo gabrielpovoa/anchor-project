@@ -194,6 +194,7 @@ Essa página tem dois cuidados:
 
 | Marco | Arquivo em `docs/specs/` | Cobre |
 | --- | --- | --- |
+| M1 | `00-docker.md` | Ambiente Docker: PHP-FPM, Nginx, MySQL (RNF-09 parcial, RNF-11) |
 | M1 | `01-base-http.md` | Router, Request/Response, middlewares, cabeçalhos (RNF-03, 10) |
 | M1 | `02-database-migrations.md` | PDO, `bin/migrate.php` (RNF-01) |
 | M1 | `03-session-csrf.md` | Sessão e CSRF (RNF-04, 05) |
