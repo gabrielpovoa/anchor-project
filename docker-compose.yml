@@ -67,7 +67,7 @@ services:
       # Antes: ["executable", "arg"], o modelo do editor.
       # "-h 127.0.0.1" força TCP: o servidor temporário da primeira inicialização
       # só escuta pelo socket, então não responde aqui antes da hora.
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      test: [ "CMD", "mysqladmin", "ping", "-h", "127.0.0.1" ]
       # Antes: 1m30s, que fazia o app esperar no mínimo 90 s a cada "up".
       interval: 5s
       timeout: 5s
