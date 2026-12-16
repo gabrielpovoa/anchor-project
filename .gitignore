@@ -1,0 +1,21 @@
+# Segredos: nunca commitar (regra 9 do CLAUDE.md). Só o .env.example vai para o git.
+.env
+.env.*
+!.env.example
+
+# Dependências do Composer (reinstaladas com composer install)
+/vendor/
+
+# Anexos enviados pelos usuários: dados pessoais, nunca no git
+/storage/uploads/*
+!/storage/uploads/.gitkeep
+
+# Caches de ferramentas
+/.phpunit.cache/
+/.phpunit.result.cache
+/.phpstan.cache/
+
+# Editores e sistema operacional
+/.idea/
+/.vscode/
+.DS_Store

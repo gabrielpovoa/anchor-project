@@ -85,6 +85,7 @@ Controller ──▶ View (template + e()) ──▶ Response
 | `APP_KEY` | Chave de 32 bytes (base64) para `sodium_crypto_secretbox` (campos 🔒) |
 | `HMAC_KEY` | Chave de 32 bytes (base64) para o HMAC do rate limit |
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Conexão PDO |
+| `DB_ROOT_PASSWORD` | Usada só pelo contêiner do MySQL na criação do banco; a aplicação nunca conecta como root |
 | `RETENTION_DAYS` | Dias até anonimizar denúncias encerradas (padrão 365) |
 
 **Por quê duas chaves:** separar a chave de criptografia da chave de HMAC evita que vazar uma comprometa o outro uso. O repositório terá só `.env.example`; `.env` fica no `.gitignore`.

@@ -56,6 +56,7 @@ docker compose exec app vendor/bin/phpstan analyse    # análise estática
 - **Uma funcionalidade por sessão.** Comece lendo a spec em `docs/specs/` indicada no pedido.
 - **Testes primeiro:** escreva os testes a partir dos critérios de aceite, mostre, e só depois implemente.
 - **Não adicione dependências** do Composer sem pedir. Permitidas hoje: `vlucas/phpdotenv`; dev: `phpunit/phpunit`, `phpstan/phpstan`.
+- **Git flow** (git-flow AVH já inicializado): `main` = versões publicadas, `develop` = integração. Cada funcionalidade em `feature/<nome-curto>`, criada com `git flow feature start` a partir de `develop`. Um release por marco (`git flow release start m1`), com tag. Nunca commitar direto em `main` ou `develop`.
 - **Mostre o diff e espere aprovação** antes de commitar. Commits pequenos, mensagem em português no imperativo (ex.: "Adiciona rate limit na consulta por protocolo").
 - Ao terminar, rode PHPUnit e PHPStan e informe o resultado.
 - Se uma decisão técnica relevante surgir, proponha um ADR curto em `docs/adr/`.
