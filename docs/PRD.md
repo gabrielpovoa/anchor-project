@@ -205,6 +205,7 @@ config/                     bootstrap.php (monta as dependências à mão), rout
 src/
   Http/                     Router, Request, Response, Controllers/, Middleware/
   Domain/                   Report/, User/, Category/ (entidades, enums, Actions)
+  Infra/                    Database (conexão PDO), Migrator
   Repository/               único lugar com SQL
   Policy/                   regras de acesso
   Security/                 Csrf, Crypto, RateLimiter, PasswordHasher
