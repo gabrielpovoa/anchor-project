@@ -63,6 +63,8 @@ services:
     # e os dados iriam para um volume anônimo, perdido no próximo down/up.
     volumes:
       - db-data:/var/lib/mysql
+      # Scripts executados na primeira inicialização (ex.: cria o banco de testes).
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       # Antes: ["executable", "arg"], o modelo do editor.
       # "-h 127.0.0.1" força TCP: o servidor temporário da primeira inicialização
