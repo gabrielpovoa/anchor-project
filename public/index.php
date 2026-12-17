@@ -13,13 +13,16 @@ header('Content-Type: text/html; charset=utf-8');
 
 $pdo = Database::fromEnv($_ENV);
 
-$busca = $_GET['search'] ?? '';
+$search = $_GET['search'] ?? '';
 
-if (!is_string($busca)) {
-    $busca = '';
+if (!is_string($search)) {
+    $search = '';
 }
 
 $categoryRepository = new CategoryRepository($pdo);
-$category = $categoryRepository->searchActive($busca);
+$categories = $categoryRepository->searchActive($search);
 
-require dirname(__DIR__) . '/templates/categories.php';
+render('categories', [
+    'categories' => $categories,
+    'search' => $search,
+]);

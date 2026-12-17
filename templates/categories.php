@@ -3,8 +3,8 @@
 /**
  * Lista de categorias com busca. Variáveis recebidas do index.php:
  *
- * @var list<array{id: int, name: string}> $category
- * @var string $busca
+ * @var list<array{id: int, name: string}> $categories
+ * @var string $search
  */
 ?>
 
@@ -18,7 +18,7 @@
             <input
                 type="text"
                 name="search"
-                value="<?=e($busca);?>"
+                value="<?=e($search);?>"
             />
         </label>
 
@@ -27,8 +27,8 @@
 
     <div>
         <ul>
-            <?php foreach ($category as $cat): ?>
-                <li><?=  e($cat['name']) ?></li>
+            <?php foreach ($categories as $category): ?>
+                <li><?=  e($category['name']) ?></li>
             <?php endforeach; ?>
         </ul>
     </div>
