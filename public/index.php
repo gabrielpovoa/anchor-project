@@ -15,7 +15,7 @@ $pdo = Database::fromEnv($_ENV);
 
 $search = $_GET['search'] ?? '';
 
-if (!is_string($search)) {
+if (!is_string($search) || mb_strlen($search) > 100) {
     $search = '';
 }
 
