@@ -9,28 +9,54 @@
 ?>
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categorias</title>
+</head>
 <body>
-    <h1>Categories</h1>
-    <form method="get">
-        <label for="category">
-            Enter a category:
-            <input
-                type="text"
-                name="search"
-                value="<?=e($search);?>"
-            />
-        </label>
+    <header>
+        <h1>Apito</h1>
+        <p>Canal de denúncias</p>
+    </header>
 
-        <button type="submit">Search</button>
-    </form>
+    <main>
+        <form method="get">
+            <fieldset>
+                <legend>Buscar categoria</legend>
 
-    <div>
-        <ul>
-            <?php foreach ($categories as $category): ?>
-                <li><?=  e($category['name']) ?></li>
-            <?php endforeach; ?>
-        </ul>
-    </div>
+                <p>
+                    <label>
+                        Nome da categoria:
+                        <input
+                            type="search"
+                            name="search"
+                            value="<?= e($search) ?>"
+                            maxlength="100"
+                        >
+                    </label>
+                </p>
+
+                <p>
+                    <button type="submit">Buscar</button>
+                </p>
+            </fieldset>
+        </form>
+
+        <section>
+            <h2>Categorias</h2>
+
+            <?php if ($categories === []) : ?>
+                <p>Nenhuma categoria encontrada.</p>
+            <?php else : ?>
+                <ul>
+                    <?php foreach ($categories as $category) : ?>
+                        <li><?= e($category['name']) ?></li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+        </section>
+    </main>
 </body>
 </html>
