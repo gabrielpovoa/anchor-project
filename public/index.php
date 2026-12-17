@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Repository\CategoryRepository;
+
 require dirname(__DIR__) . '/vendor/autoload.php';
 Dotenv\Dotenv::createImmutable(dirname(__DIR__))->load();
 
@@ -21,18 +23,16 @@ $pdo = new PDO($dsn, $_ENV['DB_USER'], $_ENV['DB_PASSWORD'], [
 
 $busca = $_GET['search'] ?? '';
 
-if(!is_string($busca)) {
+if (!is_string($busca)) {
     $busca = '';
 }
 
-$stmt = $pdo->prepare('SELECT id, name FROM categories WHERE is_active = ? AND name LIKE ?');
-$stmt->execute([1, '%' . $busca .'%']);
-
-$category = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$categoryRepository = new CategoryRepository($pdo);
+$category = $categoryRepository->searchActive($busca);
 
 function e(string $str): string
 {
-    return htmlspecialchars($str, ENT_QUOTES,'UTF-8');
+    return htmlspecialchars($str, ENT_QUOTES, 'UTF-8');
 }
 ?>
 
@@ -43,10 +43,10 @@ function e(string $str): string
     <form method="get">
         <label for="category">
             Enter a category:
-            <input 
-                type="text" 
-                name="search" 
-                value="<?=e($busca);?>" 
+            <input
+                type="text"
+                name="search"
+                value="<?=e($busca);?>"
             />
         </label>
 
