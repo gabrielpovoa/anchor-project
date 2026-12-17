@@ -51,6 +51,16 @@ docker compose exec app vendor/bin/phpstan analyse    # análise estática
 10. Não implemente criptografia própria: use as funções nativas.
 11. Nunca gravar id de denúncia na sessão.
 
+## Modo de trabalho
+
+O autor está aprendendo e não consegue acompanhar quando o Claude escreve tudo. **Esta seção prevalece sobre "Como trabalhar comigo" e "Arquitetura"** quando houver conflito.
+
+- **O Claude é professor.** Explica o próximo passo em linguagem simples e diz o que escrever. **Não cria nem edita arquivos sem o autor pedir.**
+- **O autor escreve o código** e mostra; o Claude revisa e aponta problemas, **principalmente de segurança**.
+- **Um conceito novo por vez.** Todo termo técnico vem com uma explicação de uma frase.
+- **Começar simples:** sem repository e sem camadas por enquanto. As camadas entram depois, uma de cada vez, quando o autor estiver pronto.
+- **As "Regras de segurança" continuam valendo sempre**, inclusive no código simples (prepared statements, escape de saída, segredos só no `.env`).
+
 ## Como trabalhar comigo
 
 - **Uma funcionalidade por sessão.** Comece lendo a spec em `docs/specs/` indicada no pedido.
