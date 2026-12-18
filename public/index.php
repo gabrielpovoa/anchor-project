@@ -11,8 +11,6 @@ require dirname(__DIR__) . '/vendor/autoload.php';
 
 Dotenv\Dotenv::createImmutable(dirname(__DIR__))->load();
 
-header('Content-Type: text/html; charset=utf-8');
-
 $request = Request::fromGlobals();
 
 if ($request->path === '/') {
@@ -27,11 +25,12 @@ if ($request->path === '/') {
     $categoryRepository = new CategoryRepository($pdo);
     $categories = $categoryRepository->searchActive($search);
 
-    render('categories', [
+    $response = new Response(render('categories', [
         'categories' => $categories,
         'search' => $search,
-    ]);
+    ]));
 } else {
     $response = new Response('Página não encontrada', 404);
-    $response->send();
 }
+
+$response->send();
