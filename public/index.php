@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Repository\CategoryRepository;
 use App\Infra\Database;
+use App\Http\Request;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
@@ -11,12 +12,12 @@ Dotenv\Dotenv::createImmutable(dirname(__DIR__))->load();
 
 header('Content-Type: text/html; charset=utf-8');
 
-$path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+$request = Request::fromGlobals();
 
-if ($path === '/') {
+if ($request->path === '/') {
     $pdo = Database::fromEnv($_ENV);
 
-    $search = $_GET['search'] ?? '';
+    $search = $request->query['search'] ?? '';
 
     if (!is_string($search) || mb_strlen($search) > 100) {
         $search = '';
