@@ -6,13 +6,13 @@ use App\Repository\CategoryRepository;
 use App\Infra\Database;
 use App\Http\Request;
 use App\Http\Response;
+use App\Http\Router;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
 Dotenv\Dotenv::createImmutable(dirname(__DIR__))->load();
 
-$request = Request::fromGlobals();
-
+// Páginas: o que cada uma faz.
 $showCategories = function (Request $request): Response {
     $pdo = Database::fromEnv($_ENV);
 
@@ -31,10 +31,11 @@ $showCategories = function (Request $request): Response {
     ]));
 };
 
-if ($request->path === '/') {
-    $response = $showCategories($request);
-} else {
-    $response = new Response('Página não encontrada', 404);
-}
+// Rotas: qual caminho leva a qual página.
+$router = new Router();
+$router->get('/', $showCategories);
 
+// Despacho: atender a requisição e responder.
+$request = Request::fromGlobals();
+$response = $router->dispatch($request);
 $response->send();
