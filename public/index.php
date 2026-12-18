@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Repository\CategoryRepository;
 use App\Infra\Database;
 use App\Http\Request;
+use App\Http\Response;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
@@ -31,6 +32,6 @@ if ($request->path === '/') {
         'search' => $search,
     ]);
 } else {
-    http_response_code(404);
-    echo 'Página não encontrada';
+    $response = new Response('Página não encontrada', 404);
+    $response->send();
 }
