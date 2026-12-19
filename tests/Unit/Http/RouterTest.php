@@ -44,4 +44,14 @@ final class RouterTest extends TestCase
 
         self::assertSame(405, $response->status);
     }
+
+    public function test_resposta_405_informa_os_metodos_permitidos(): void
+    {
+        $router = new Router();
+        $router->get('/', fn (Request $request): Response => new Response('início'));
+
+        $response = $router->dispatch(new Request('POST', '/', []));
+
+        self::assertSame('GET', $response->headers['Allow'] ?? null);
+    }
 }

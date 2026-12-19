@@ -26,11 +26,21 @@ final class Router
         $handler = $this->routes[$request->method][$request->path] ?? null;
 
         if ($handler === null) {
-            foreach ($this->routes as $pathOfMethod) {
-                if (isset($pathOfMethod[$request->path])) {
-                    return new Response('Método não permitido', 405);
+            $allowedMethods = [];
+
+            foreach ($this->routes as $method => $paths) {
+                if (isset($paths[$request->path])) {
+                    $allowedMethods[] = $method;
                 }
             }
+
+            if ($allowedMethods !== []) {
+                return new Response('Método não permitido', 405, [
+                    'Content-Type' => 'text/html; charset=utf-8',
+                    'Allow' => implode(', ', $allowedMethods),
+                ]);
+            }
+
             return new Response('Página não encontrada', 404);
         }
 
