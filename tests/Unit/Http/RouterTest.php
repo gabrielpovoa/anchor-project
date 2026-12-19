@@ -35,13 +35,13 @@ final class RouterTest extends TestCase
         self::assertSame(404, $response->status);
     }
 
-    public function test_metodo_diferente_devolve_404(): void
+    public function test_metodo_nao_permitido_devolve_405(): void
     {
         $router = new Router();
         $router->get('/', fn (Request $request): Response => new Response('início'));
 
         $response = $router->dispatch(new Request('POST', '/', []));
 
-        self::assertSame(404, $response->status);
+        self::assertSame(405, $response->status);
     }
 }
