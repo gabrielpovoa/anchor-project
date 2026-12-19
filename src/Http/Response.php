@@ -8,6 +8,10 @@ final class Response
 {
     private const DEFAULT_HEADERS = [
         'Content-Type' => 'text/html; charset=utf-8',
+        'X-Content-Type-Options' => 'nosniff',
+        'X-Frame-Options' => 'DENY',
+        'Referrer-Policy' => 'no-referrer',
+        'Content-Security-Policy' => "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
     ];
 
     /** @var array<string, string> */
