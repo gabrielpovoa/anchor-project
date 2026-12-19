@@ -36,7 +36,6 @@ final class Router
 
             if ($allowedMethods !== []) {
                 return new Response('Método não permitido', 405, [
-                    'Content-Type' => 'text/html; charset=utf-8',
                     'Allow' => implode(', ', $allowedMethods),
                 ]);
             }
