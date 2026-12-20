@@ -8,11 +8,13 @@ final class Request
 {
     /**
      * @param array<string, mixed> $query Parâmetros da URL (o que vem depois do ?)
+     * @param array<string, mixed> $body  Campos do formulário enviado por POST
      */
     public function __construct(
         public readonly string $method,
         public readonly string $path,
         public readonly array $query,
+        public readonly array $body = [],
     ) {
     }
 
@@ -30,6 +32,6 @@ final class Request
             $path = '/';
         }
 
-        return new self($method, $path, $_GET);
+        return new self($method, $path, $_GET, $_POST);
     }
 }
