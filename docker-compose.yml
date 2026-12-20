@@ -1,0 +1,81 @@
+# Ambiente local do Apito (spec docs/specs/00-docker.md).
+#
+# Este arquivo fica na RAIZ do projeto porque o Compose:
+# - procura o .env na mesma pasta do arquivo (em docker/, ${DB_PASSWORD} viria vazio);
+# - resolve caminhos "./" a partir dessa pasta.
+#
+# ${VAR} é lido do .env; ${VAR:-padrão} usa o padrão se a variável não existir.
+
+services:
+  app:
+    # Antes: "build: path" (o Compose procuraria uma pasta chamada "path").
+    # Agora: a pasta do Dockerfile e os argumentos que ele espera (ARG UID/GID).
+    build:
+      context: ./docker/php
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    # Antes: "volumes:" vazio, que no YAML vale null ("must be a array").
+    # Agora: uma lista (cada item começa com "- ") montando o projeto no contêiner.
+    volumes:
+      - ./:/var/www/html
+    # Só sobe depois que o healthcheck do db passar. Sem a condição,
+    # o Compose espera apenas o contêiner do db existir, não o MySQL estar pronto.
+    depends_on:
+      db:
+        condition: service_healthy
+    # Sem "ports": o PHP-FPM só é acessado pelo nginx, pela rede interna do Compose.
+    # Sem "env_file": a aplicação lê o .env montado; segredos não viram variáveis
+    # de ambiente (que aparecem em "docker inspect").
+
+  nginx:
+    image: nginx:1.27-alpine
+    # Formato "IP:PORTA_HOST:PORTA_CONTÊINER". O 127.0.0.1 impede que o site
+    # fique acessível para a rede. Aspas evitam que o YAML leia "xx:yy" como número.
+    ports:
+      - "127.0.0.1:${APP_PORT:-8088}:80"
+    # ":ro" = somente leitura: o nginx só precisa ler, nunca escrever.
+    volumes:
+      - ./:/var/www/html:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+
+  db:
+    image: mysql:8.4
+    # Antes: "command:" vazio. Agora: as três configurações da spec, em lista.
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+00:00
+    # Nomes que a imagem do MySQL entende, preenchidos com as variáveis do .env.
+    # Na primeira subida, ela cria o banco e o usuário da aplicação.
+    environment:
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    # Antes: "ports: -127.0.0.1:3306" (sem espaço após o "-", virava texto;
+    # faltava uma das portas; e a 3306 já está ocupada nesta máquina).
+    ports:
+      - "127.0.0.1:${DB_FORWARD_PORT:-33306}:3306"
+    # Antes: o volume db-data era declarado lá embaixo, mas nenhum serviço o usava,
+    # e os dados iriam para um volume anônimo, perdido no próximo down/up.
+    volumes:
+      - db-data:/var/lib/mysql
+      # Scripts executados na primeira inicialização (ex.: cria o banco de testes).
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Antes: ["executable", "arg"], o modelo do editor.
+      # "-h 127.0.0.1" força TCP: o servidor temporário da primeira inicialização
+      # só escuta pelo socket, então não responde aqui antes da hora.
+      test: [ "CMD", "mysqladmin", "ping", "-h", "127.0.0.1" ]
+      # Antes: 1m30s, que fazia o app esperar no mínimo 90 s a cada "up".
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      # Falhas nos primeiros 30 s não contam: tempo para o MySQL inicializar.
+      start_period: 30s
+
+volumes:
+  db-data:

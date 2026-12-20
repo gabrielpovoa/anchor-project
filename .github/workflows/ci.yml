@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+
+    services:
+      db:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: apito_test
+          MYSQL_USER: apito
+          MYSQL_PASSWORD: apito
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, sodium
+          coverage: none
+
+      - name: Instala as dependências
+        run: composer install --no-interaction --no-progress
+
+      - name: Cria o .env da CI
+        run: |
+          cat > .env <<'ENV'
+          DB_HOST=127.0.0.1
+          DB_PORT=3306
+          DB_NAME=apito_test
+          DB_USER=apito
+          DB_PASSWORD=apito
+          ENV
+
+      - name: Testes
+        run: vendor/bin/phpunit
+
+      - name: Análise estática
+        run: vendor/bin/phpstan analyse --no-progress
