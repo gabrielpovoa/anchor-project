@@ -18,4 +18,13 @@ final class PageControllerTest extends TestCase
 
         self::assertSame(200, $response->status);
     }
+
+    public function test_pagina_informa_o_prazo_de_retencao(): void
+    {
+        $controller = new PageController(30);
+
+        $response = $controller->privacy(new Request('GET', '/privacidade', []));
+
+        self::assertStringContainsString('30 dias', $response->body);
+    }
 }
