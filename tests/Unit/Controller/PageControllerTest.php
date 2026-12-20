@@ -33,6 +33,15 @@ final class PageControllerTest extends TestCase
         self::assertStringContainsString('Seu endereço IP, seu navegador', $response->body);
     }
 
+    public function test_pagina_avisa_que_a_descricao_permanece(): void
+    {
+        $response = $this->privacyPage();
+
+        self::assertStringContainsString('O que permanece', $response->body);
+        self::assertStringContainsString('que formam o registro histórico do caso', $response->body);
+        self::assertStringContainsString('não escreva seu nome nem outros dados pessoais', $response->body);
+    }
+
     private function privacyPage(int $retentionDays = 365): Response
     {
         $controller = new PageController($retentionDays);
