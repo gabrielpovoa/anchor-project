@@ -127,6 +127,7 @@ final class MigratorTest extends DatabaseTestCase
         $this->migrator(dirname(__DIR__, 3) . '/database/migrations')->migrate();
 
         self::assertTrue($this->tableExists('users'));
+        self::assertTrue($this->tableExists('reports'));
     }
 
     private function migrator(string $directory): Migrator
