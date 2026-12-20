@@ -75,7 +75,7 @@ final class CsrfTest extends TestCase
         self::assertFalse(Csrf::isValid(''));
     }
 
-    public function test_rotate_troca_o_token(): void 
+    public function test_rotate_troca_o_token(): void
     {
         $old = Csrf::token();
 
