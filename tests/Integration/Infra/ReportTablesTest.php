@@ -32,10 +32,38 @@ final class ReportTablesTest extends DatabaseTestCase
         $this->insertUser('ANA@exemplo.com');
     }
 
+    public function test_ca03_denuncia_nova_comeca_como_received(): void
+    {
+        $categoryId = $this->insertCategory();
+        $reportId = $this->insertReport($categoryId);
+
+        $stmt = $this->pdo->prepare('SELECT status FROM reports WHERE id = ?');
+        $stmt->execute([$reportId]);
+        $status = $stmt->fetchColumn();
+
+        self::assertSame('received', $status);
+    }
+
     private function insertUser(string $email): void
     {
         $this->pdo->prepare(
             'INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)'
         )->execute(['Ana', $email, 'hash-falso', 'analyst']);
+    }
+
+    private function insertCategory(): int
+    {
+        $this->pdo->prepare('INSERT INTO categories (name) VALUES (?)')->execute(['Fraude']);
+
+        return (int) $this->pdo->lastInsertId();
+    }
+
+    private function insertReport(int $categoryId): int
+    {
+        $this->pdo->prepare(
+            'INSERT INTO reports (protocol, access_key_hash, category_id, description) VALUES (?, ?, ?, ?)'
+        )->execute(['ABCDEFGHJKLM', 'hash-falso', $categoryId, 'descrição de teste']);
+
+        return (int) $this->pdo->lastInsertId();
     }
 }
