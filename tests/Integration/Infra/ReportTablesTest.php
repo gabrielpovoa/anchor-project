@@ -44,6 +44,14 @@ final class ReportTablesTest extends DatabaseTestCase
         self::assertSame('received', $status);
     }
 
+    public function test_ca04_categoria_inexistente_e_recusada(): void
+    {
+        $this->expectException(PDOException::class);
+        $this->expectExceptionMessage('fk_reports_category');
+
+        $this->insertReport(999);
+    }
+
     private function insertUser(string $email): void
     {
         $this->pdo->prepare(
