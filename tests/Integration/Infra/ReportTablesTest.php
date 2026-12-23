@@ -52,6 +52,27 @@ final class ReportTablesTest extends DatabaseTestCase
         $this->insertReport(999);
     }
 
+    public function test_ca05_denuncia_anonima_com_nome_e_recusada(): void
+    {
+        $categoryId = $this->insertCategory();
+        $this->expectException(PDOException::class);
+        $this->expectExceptionMessage('chk_reports_anonymous_has_no_identity');
+
+        $this->insertReport($categoryId, 1, 'Ana');
+    }
+
+    public function test_ca05_denuncia_identificada_com_nome_e_aceita(): void
+    {
+        $categoryId = $this->insertCategory();
+        $reportId = $this->insertReport($categoryId, 0, 'Ana');
+
+        $stmt = $this->pdo->prepare('SELECT reporter_name FROM reports WHERE id = ?');
+        $stmt->execute([$reportId]);
+        $reporterName = $stmt->fetchColumn();
+
+        self::assertSame('Ana', $reporterName);
+    }
+
     private function insertUser(string $email): void
     {
         $this->pdo->prepare(
@@ -66,11 +87,12 @@ final class ReportTablesTest extends DatabaseTestCase
         return (int) $this->pdo->lastInsertId();
     }
 
-    private function insertReport(int $categoryId): int
+    private function insertReport(int $categoryId, int $isAnonymous = 1, ?string $reporterName = null): int
     {
         $this->pdo->prepare(
-            'INSERT INTO reports (protocol, access_key_hash, category_id, description) VALUES (?, ?, ?, ?)'
-        )->execute(['ABCDEFGHJKLM', 'hash-falso', $categoryId, 'descrição de teste']);
+            'INSERT INTO reports (protocol, access_key_hash, category_id, is_anonymous, reporter_name, description)'
+            . ' VALUES (?, ?, ?, ?, ?, ?)'
+        )->execute(['ABCDEFGHJKLM', 'hash-falso', $categoryId, $isAnonymous, $reporterName, 'descrição de teste']);
 
         return (int) $this->pdo->lastInsertId();
     }
