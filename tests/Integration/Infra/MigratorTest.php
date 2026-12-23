@@ -122,6 +122,15 @@ final class MigratorTest extends DatabaseTestCase
         }
     }
 
+    public function test_spec04_ca01_migrations_do_projeto_criam_as_tabelas_da_denuncia(): void
+    {
+        $this->migrator(dirname(__DIR__, 3) . '/database/migrations')->migrate();
+
+        self::assertTrue($this->tableExists('users'));
+        self::assertTrue($this->tableExists('reports'));
+        self::assertTrue($this->tableExists('report_status_history'));
+    }
+
     private function migrator(string $directory): Migrator
     {
         return new Migrator(new MigrationRepository($this->pdo), $directory);

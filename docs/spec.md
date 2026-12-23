@@ -206,7 +206,7 @@ Essa página tem dois cuidados:
 | M3 | `09-assign-and-status.md` | RF-08, RF-09 |
 | M4 | `10-messages.md` | RF-03, RF-10 |
 | M4 | `11-attachments.md` | RF-11 (RNF-07) |
-| M5 | `12-encryption.md` | RNF-08 |
+| M2 | `12-encryption.md` | RNF-08 (antecipada para o M2, ver ADR 002) |
 | M5 | `13-audit.md` | RF-13 |
 | M5 | `14-retention.md` | RF-15, RF-16 |
 | M6 | `15-admin.md` | RF-12, RF-14 |
