@@ -109,7 +109,7 @@ A tabela é **append-only** (spec técnica, seção 5): o Repository só terá `
 
 `created_at` e `updated_at` usam `DEFAULT CURRENT_TIMESTAMP` (e `updated_at` também `ON UPDATE CURRENT_TIMESTAMP`), para nenhuma Action precisar lembrar de preenchê-las.
 
-O `CURRENT_TIMESTAMP` usa o fuso **da conexão**. Hoje o MySQL do contêiner está em UTC por acaso, então isso precisa ser garantido:
+O `CURRENT_TIMESTAMP` usa o fuso **da conexão**. O MySQL local está em UTC porque o `docker-compose.yml` passa `--default-time-zone=+00:00`, mas essa configuração não existe no MySQL da CI nem, necessariamente, em produção. Por isso a própria aplicação garante o fuso:
 
 - `Database::fromEnv` passa `PDO::MYSQL_ATTR_INIT_COMMAND => "SET time_zone = '+00:00'"`. Esse comando roda automaticamente a cada conexão.
 - Isso é uma mudança na spec 02, coberta por um teste novo no `DatabaseTest` (CA-07, abaixo).
