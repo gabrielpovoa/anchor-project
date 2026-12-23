@@ -10,10 +10,37 @@ use PHPUnit\Framework\TestCase;
 
 final class CryptoTest extends TestCase
 {
+    private Crypto $crypto;
+
+    protected function setUp(): void
+    {
+        $this->crypto = new Crypto(random_bytes(32));
+    }
+
     public function test_ca01_chave_com_tamanho_errado_e_recusada(): void
     {
         $this->expectException(CryptoException::class);
 
         new Crypto(random_bytes(16));
     }
+
+    public function test_ca02_resultado_nao_contem_o_texto_original(): void
+    {
+        $stored = $this->crypto->encrypt('Ana Souza');
+
+        self::assertStringNotContainsString('Ana Souza', $stored);
+    }
+
+    public function test_ca03_mesmo_texto_gera_resultados_diferentes(): void
+    {
+        self::assertNotSame($this->crypto->encrypt('Ana'), $this->crypto->encrypt('Ana'));
+    }
+
+    public function test_ca04_resultado_tem_o_texto_mais_40_bytes(): void
+    {
+        $stored = $this->crypto->encrypt('Ana');
+
+        self::assertSame(strlen('Ana') + 40, strlen($stored));
+    }
+
 }

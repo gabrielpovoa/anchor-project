@@ -14,4 +14,11 @@ final class Crypto
             throw new CryptoException('Chave de criptografia inválida');
         }
     }
+
+    public function encrypt(string $plain): string
+    {
+        $nonce = random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
+
+        return $nonce . sodium_crypto_secretbox($plain, $nonce, $this->key);
+    }
 }
