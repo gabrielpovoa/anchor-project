@@ -43,4 +43,38 @@ final class CryptoTest extends TestCase
         self::assertSame(strlen('Ana') + 40, strlen($stored));
     }
 
+    public function test_ca05_decrypt_devolve_o_texto_original(): void
+    {
+        $plain = 'Denúncia de José 🚨';
+
+        self::assertSame($plain, $this->crypto->decrypt($this->crypto->encrypt($plain)));
+    }
+
+    public function test_ca06_byte_alterado_e_recusado(): void
+    {
+        $stored = $this->crypto->encrypt('Ana');
+        $last = strlen($stored) - 1;
+        $stored[$last] = chr(ord($stored[$last]) ^ 1);
+
+        $this->expectException(CryptoException::class);
+
+        $this->crypto->decrypt($stored);
+    }
+
+    public function test_ca07_outra_chave_e_recusada(): void
+    {
+        $stored = $this->crypto->encrypt('Ana');
+        $otherCrypto = new Crypto(random_bytes(32));
+
+        $this->expectException(CryptoException::class);
+
+        $otherCrypto->decrypt($stored);
+    }
+
+    public function test_ca08_valor_curto_demais_e_recusado(): void
+    {
+        $this->expectException(CryptoException::class);
+
+        $this->crypto->decrypt('curto');
+    }
 }
