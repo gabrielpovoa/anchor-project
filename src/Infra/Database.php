@@ -33,6 +33,8 @@ final class Database
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             // Um comando por chamada: uma injeção não consegue emendar "; DROP TABLE ...".
             PDO::MYSQL_ATTR_MULTI_STATEMENTS => false,
+            // Datas em UTC em qualquer servidor, sem depender da configuração do MySQL (spec 04).
+            PDO::MYSQL_ATTR_INIT_COMMAND => "SET time_zone = '+00:00'",
         ]);
     }
 }

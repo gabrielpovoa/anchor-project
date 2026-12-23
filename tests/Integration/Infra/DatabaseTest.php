@@ -50,4 +50,11 @@ final class DatabaseTest extends DatabaseTestCase
         $this->expectException(PDOException::class);
         $this->pdo->exec('SELECT 1; SELECT 2');
     }
+
+    public function test_spec04_ca07_conexao_usa_utc(): void
+    {
+        $timeZone = $this->pdo->query('SELECT @@session.time_zone')->fetchColumn();
+
+        self::assertSame('+00:00', $timeZone);
+    }
 }
