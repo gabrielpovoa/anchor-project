@@ -77,4 +77,18 @@ final class CryptoTest extends TestCase
 
         $this->crypto->decrypt('curto');
     }
+
+    public function test_ca09_base64_invalido_e_recusado(): void
+    {
+        $this->expectException(CryptoException::class);
+
+        Crypto::fromBase64('isto não é base64!');
+    }
+
+    public function test_ca10_base64_valido_de_32_bytes_funciona(): void
+    {
+        $crypto = Crypto::fromBase64(base64_encode(random_bytes(32)));
+
+        self::assertSame('Ana', $crypto->decrypt($crypto->encrypt('Ana')));
+    }
 }

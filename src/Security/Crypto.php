@@ -15,6 +15,17 @@ final class Crypto
         }
     }
 
+    public static function fromBase64(#[\SensitiveParameter] string $encoded): self
+    {
+        $key = base64_decode($encoded, true);
+
+        if ($key === false) {
+            throw new CryptoException('Chave de criptografia inválida');
+        }
+
+        return new self($key);
+    }
+
     public function encrypt(string $plain): string
     {
         $nonce = random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
