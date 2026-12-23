@@ -108,6 +108,17 @@ final class ReportTablesTest extends DatabaseTestCase
         self::assertSame(1, $count);
     }
 
+    public function test_ca08_categoria_com_denuncia_nao_pode_ser_apagada(): void
+    {
+        $categoryId = $this->insertCategory();
+        $this->insertReport($categoryId);
+
+        $this->expectException(PDOException::class);
+        $this->expectExceptionMessage('fk_reports_category');
+
+        $this->pdo->prepare('DELETE FROM categories WHERE id = ?')->execute([$categoryId]);
+    }
+
     private function insertUser(string $email): int
     {
         $this->pdo->prepare(
