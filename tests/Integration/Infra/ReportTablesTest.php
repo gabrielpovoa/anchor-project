@@ -73,11 +73,48 @@ final class ReportTablesTest extends DatabaseTestCase
         self::assertSame('Ana', $reporterName);
     }
 
-    private function insertUser(string $email): void
+    public function test_ca06_historico_da_equipe_sem_autor_e_recusado(): void
+    {
+        $categoryId = $this->insertCategory();
+        $reportId = $this->insertReport($categoryId);
+
+        $this->expectException(PDOException::class);
+        $this->expectExceptionMessage('chk_history_changed_by_only_for_staff');
+
+        $this->insertHistory($reportId, 'staff', null);
+    }
+
+    public function test_ca06_historico_do_denunciante_com_autor_e_recusado(): void
+    {
+        $categoryId = $this->insertCategory();
+        $reportId = $this->insertReport($categoryId);
+        $userId = $this->insertUser('ana@exemplo.com');
+
+        $this->expectException(PDOException::class);
+        $this->expectExceptionMessage('chk_history_changed_by_only_for_staff');
+
+        $this->insertHistory($reportId, 'reporter', $userId);
+    }
+
+    public function test_ca06_historico_da_equipe_com_autor_e_aceito(): void
+    {
+        $categoryId = $this->insertCategory();
+        $reportId = $this->insertReport($categoryId);
+        $userId = $this->insertUser('ana@exemplo.com');
+
+        $this->insertHistory($reportId, 'staff', $userId);
+
+        $count = $this->pdo->query('SELECT COUNT(*) FROM report_status_history')->fetchColumn();
+        self::assertSame(1, $count);
+    }
+
+    private function insertUser(string $email): int
     {
         $this->pdo->prepare(
             'INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)'
         )->execute(['Ana', $email, 'hash-falso', 'analyst']);
+
+        return (int) $this->pdo->lastInsertId();
     }
 
     private function insertCategory(): int
@@ -85,6 +122,14 @@ final class ReportTablesTest extends DatabaseTestCase
         $this->pdo->prepare('INSERT INTO categories (name) VALUES (?)')->execute(['Fraude']);
 
         return (int) $this->pdo->lastInsertId();
+    }
+
+    private function insertHistory(int $reportId, string $changedByType, ?int $changedBy): void
+    {
+        $this->pdo->prepare(
+            'INSERT INTO report_status_history (report_id, to_status, changed_by_type, changed_by)'
+            . ' VALUES (?, ?, ?, ?)'
+        )->execute([$reportId, 'received', $changedByType, $changedBy]);
     }
 
     private function insertReport(int $categoryId, int $isAnonymous = 1, ?string $reporterName = null): int
