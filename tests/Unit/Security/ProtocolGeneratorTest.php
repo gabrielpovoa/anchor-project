@@ -22,4 +22,21 @@ final class ProtocolGeneratorTest extends TestCase
 
         self::assertMatchesRegularExpression('/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{10}$/', $accessKey);
     }
+
+    public function test_ca09_mil_protocolos_so_usam_o_alfabeto(): void
+    {
+        $generator = new ProtocolGenerator();
+
+        // Uma amostra só deixaria passar um símbolo a mais no alfabeto na maior parte das vezes.
+        for ($i = 0; $i < 1000; $i++) {
+            self::assertMatchesRegularExpression('/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{12}$/', $generator->protocol());
+        }
+    }
+
+    public function test_ca09_protocolos_seguidos_sao_diferentes(): void
+    {
+        $generator = new ProtocolGenerator();
+
+        self::assertNotSame($generator->protocol(), $generator->protocol());
+    }
 }
