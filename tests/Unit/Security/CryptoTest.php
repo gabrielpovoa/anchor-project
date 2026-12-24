@@ -85,6 +85,13 @@ final class CryptoTest extends TestCase
         Crypto::fromBase64('isto não é base64!');
     }
 
+    public function test_ca09_app_key_vazia_e_recusada(): void
+    {
+        $this->expectException(CryptoException::class);
+
+        Crypto::fromBase64('');
+    }
+
     public function test_ca10_base64_valido_de_32_bytes_funciona(): void
     {
         $crypto = Crypto::fromBase64(base64_encode(random_bytes(32)));
