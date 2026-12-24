@@ -10,11 +10,14 @@ use App\Http\Router;
 use App\Http\Session;
 use App\Infra\Database;
 use App\Repository\CategoryRepository;
+use App\Security\Crypto;
 use App\Security\Csrf;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
 Dotenv\Dotenv::createImmutable(dirname(__DIR__))->load();
+// Recusa subir sem uma APP_KEY válida (spec 12): nada roda com chave ausente ou fraca.
+$crypto = Crypto::fromBase64($_ENV['APP_KEY'] ?? '');
 Session::start();
 
 // Peças: conexão, repositórios e controllers.
