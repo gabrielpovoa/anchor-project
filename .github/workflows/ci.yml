@@ -45,6 +45,7 @@ jobs:
           DB_USER=apito
           DB_PASSWORD=apito
           ENV
+          echo "APP_KEY=$(php -r 'echo base64_encode(random_bytes(32));')" >> .env
 
       - name: Testes
         run: vendor/bin/phpunit
