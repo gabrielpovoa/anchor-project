@@ -98,4 +98,17 @@ final class CryptoTest extends TestCase
 
         self::assertSame('Ana', $crypto->decrypt($crypto->encrypt('Ana')));
     }
+
+    public function test_ca11_erro_de_chave_nao_expoe_a_chave(): void
+    {
+        $encoded = base64_encode(random_bytes(16));
+
+        try {
+            Crypto::fromBase64($encoded);
+            self::fail('Era esperada uma CryptoException.');
+        } catch (CryptoException $e) {
+            self::assertStringNotContainsString($encoded, $e->getMessage());
+            self::assertStringNotContainsString(substr($encoded, 0, 10), $e->getTraceAsString());
+        }
+    }
 }
