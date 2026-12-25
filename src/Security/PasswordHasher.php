@@ -13,4 +13,9 @@ final class PasswordHasher
     {
         return password_hash($plain, PASSWORD_ARGON2ID);
     }
+
+    public function verify(#[\SensitiveParameter] string $plain, string $hash): bool
+    {
+        return password_verify($plain, $hash);
+    }
 }
