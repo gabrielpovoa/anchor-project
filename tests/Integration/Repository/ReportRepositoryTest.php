@@ -7,6 +7,7 @@ namespace Tests\Integration\Repository;
 use App\Infra\Migrator;
 use App\Repository\MigrationRepository;
 use App\Repository\ReportRepository;
+use App\Security\Crypto;
 use PDO;
 use PDOException;
 use Tests\Integration\DatabaseTestCase;
@@ -61,18 +62,49 @@ final class ReportRepositoryTest extends DatabaseTestCase
         self::assertSame(0, $this->pdo->query('SELECT COUNT(*) FROM reports')->fetchColumn());
     }
 
-    private function createReport(): int
+    public function test_ca18_campos_cifrados_saem_do_banco_intactos_e_sem_texto_aberto(): void
     {
+        $crypto = new Crypto(random_bytes(SODIUM_CRYPTO_SECRETBOX_KEYBYTES));
+        $plain = [
+            'reporter_name' => 'José da Silva',
+            'reporter_email' => 'jose@exemplo.com',
+            'description' => 'Desvio de verba na licitação 🚨',
+        ];
+
+        $reportId = $this->createReport(
+            isAnonymous: false,
+            reporterName: $crypto->encrypt($plain['reporter_name']),
+            reporterEmail: $crypto->encrypt($plain['reporter_email']),
+            description: $crypto->encrypt($plain['description']),
+        );
+
+        $stmt = $this->pdo->prepare('SELECT reporter_name, reporter_email, description FROM reports WHERE id = ?');
+        $stmt->execute([$reportId]);
+        /** @var array{reporter_name: string, reporter_email: string, description: string} $row */
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        foreach ($plain as $column => $text) {
+            self::assertStringNotContainsString($text, $row[$column]);
+            self::assertSame($text, $crypto->decrypt($row[$column]));
+        }
+    }
+
+    private function createReport(
+        bool $isAnonymous = true,
+        ?string $reporterName = null,
+        ?string $reporterEmail = null,
+        string $description = 'descrição já cifrada',
+    ): int {
         $this->pdo->prepare('INSERT INTO categories (name) VALUES (?)')->execute(['Fraude']);
 
         return $this->repository->create(
             protocol: 'ABCDEFGHJKLM',
             accessKeyHash: 'hash-falso',
             categoryId: (int) $this->pdo->lastInsertId(),
-            isAnonymous: true,
-            reporterName: null,
-            reporterEmail: null,
-            description: 'descrição já cifrada',
+            isAnonymous: $isAnonymous,
+            reporterName: $reporterName,
+            reporterEmail: $reporterEmail,
+            description: $description,
             occurredOn: null,
         );
     }
