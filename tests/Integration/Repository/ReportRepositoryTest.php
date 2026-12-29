@@ -8,6 +8,7 @@ use App\Infra\Migrator;
 use App\Repository\MigrationRepository;
 use App\Repository\ReportRepository;
 use PDO;
+use PDOException;
 use Tests\Integration\DatabaseTestCase;
 
 /**
@@ -43,6 +44,21 @@ final class ReportRepositoryTest extends DatabaseTestCase
             [['from_status' => null, 'to_status' => 'received', 'changed_by_type' => 'reporter', 'changed_by' => null]],
             $stmt->fetchAll(PDO::FETCH_ASSOC)
         );
+    }
+
+    public function test_ca17_falha_no_historico_nao_deixa_denuncia_gravada(): void
+    {
+        // Sem a tabela do histórico, o segundo INSERT falha depois de o primeiro já ter rodado.
+        $this->pdo->exec('DROP TABLE report_status_history');
+
+        try {
+            $this->createReport();
+            self::fail('A gravação deveria ter falhado sem a tabela do histórico.');
+        } catch (PDOException) {
+            // Esperado: o histórico não pôde ser gravado.
+        }
+
+        self::assertSame(0, $this->pdo->query('SELECT COUNT(*) FROM reports')->fetchColumn());
     }
 
     private function createReport(): int
